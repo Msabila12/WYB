@@ -1,25 +1,75 @@
 {
   "expo": {
-    "name": "app",
-    "slug": "app",
+    "name": "Watch Your Back",
+    "slug": "wyb-restaurant",
+    "scheme": "wyb",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFBF5"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "app.wyb.restaurant",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Tunatumia kipaza sauti kutafuta chakula kwa sauti.",
+        "NSPhotoLibraryUsageDescription": "Chagua picha ya chakula."
+      }
     },
     "android": {
+      "package": "app.wyb.restaurant",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFBF5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": [
+        "RECORD_AUDIO",
+        "POST_NOTIFICATIONS"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Tunatumia kipaza sauti kutafuta chakula kwa sauti."
+        }
+      ],
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Chagua picha ya chakula."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#E8641B"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
     }
   }
 }
