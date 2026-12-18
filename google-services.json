@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "891572897879",
+    "project_id": "watch-your-back-fd034",
+    "storage_bucket": "watch-your-back-fd034.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:891572897879:android:900ec4ded6507228033b12",
+        "android_client_info": {
+          "package_name": "app.wyb.restaurant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5qSsMMjEq8FNhe2lcGPjPemKkPBpYwJM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

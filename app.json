@@ -17,6 +17,7 @@
     },
     "android": {
       "package": "app.wyb.restaurant",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#FFFBF5",
         "foregroundImage": "./assets/android-icon-foreground.png",
