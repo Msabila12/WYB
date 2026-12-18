@@ -10,6 +10,7 @@ import { MealCard } from '../../src/components/Meal';
 import { useOrderFlow } from '../../src/components/OrderFlow';
 import { Chip, ChipRow, Empty, IconButton, Logo, T } from '../../src/components/ui';
 import { VoiceSheet } from '../../src/components/Voice';
+import { localSearch } from '../../src/lib/search';
 import { useArea } from '../../src/lib/useArea';
 import { useApp } from '../../src/state/app';
 import { noOutline, radius, spacing, useTheme } from '../../src/theme';
@@ -53,8 +54,9 @@ export default function Home() {
     let l = foods;
     const term = q.trim().toLowerCase();
     if (term) {
-      if (aiIds) l = aiIds.map((id) => foods.find((f) => f.id === id)).filter(Boolean) as MenuItem[];
-      else l = foods.filter((f) => `${f.name} ${f.description}`.toLowerCase().includes(term));
+      const typed = foods.filter((f) => `${f.name} ${f.description} ${f.ingredients.join(' ')}`.toLowerCase().includes(term));
+      const ids = [...(aiIds ?? []), ...localSearch(term, foods), ...typed.map((f) => f.id)];
+      l = [...new Set(ids)].map((id) => foods.find((f) => f.id === id)).filter(Boolean) as MenuItem[];
     }
     return filter === 'all' ? l : l.filter((f) => f.mealTimes.includes(filter));
   }, [foods, q, aiIds, filter]);
