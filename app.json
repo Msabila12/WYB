@@ -7,12 +7,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFFBF5"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.wyb.restaurant",
@@ -60,6 +54,16 @@
         "expo-notifications",
         {
           "color": "#E8641B"
+        }
+      ],
+      "expo-font",
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFBF5"
         }
       ]
     ],
