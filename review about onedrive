@@ -1,0 +1,68 @@
+
+C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app>winget upgrade OpenJS.NodeJS
+No installed package found matching input criteria.
+
+C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app>
+C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app>npx expo start
+npm notice run wyb-restaurant@1.0.0 npx
+npm notice run ^"expo^" start
+env: load .env
+env: export EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_SUPABASE_URL
+Starting project at C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app
+Starting Metro Bundler
+
+ ERROR  EINVAL: invalid argument, readlink 'C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\react-native\node_modules\flow-estree\dist'
+{"errno":-4071,"code":"EINVAL","syscall":"readlink","path":"C:\\Users\\Bro\\OneDrive\\pc\\Desktop\\watch_your_back\\app\\node_modules\\react-native\\node_modules\\flow-estree\\dist"}
+Error: EINVAL: invalid argument, readlink 'C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\react-native\node_modules\flow-estree\dist'
+    at async Object.readlink (node:internal/fs/promises:1809:10)
+    at async Promise.all (index 0)
+    at async Promise.all (index 1)
+    at async #applyFileDelta (C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\@expo\metro-file-map\build\index.js:698:31)
+    at async C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\@expo\metro-file-map\build\index.js:451:39
+    at async DependencyGraph.ready (C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\metro\src\node-haste\DependencyGraph.js:123:5)
+Failed to construct transformer:  Error: EINVAL: invalid argument, readlink 'C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\react-native\node_modules\flow-estree\dist'
+    at async Object.readlink (node:internal/fs/promises:1809:10)
+    at async Promise.all (index 0)
+    at async Promise.all (index 1)
+    at async #applyFileDelta (C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\@expo\metro-file-map\build\index.js:698:31)
+    at async C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\@expo\metro-file-map\build\index.js:451:39
+    at async DependencyGraph.ready (C:\Users\Bro\OneDrive\pc\Desktop\watch_your_back\app\node_modules\metro\src\node-haste\DependencyGraph.js:123:5) {
+  errno: -4071,
+  code: 'EINVAL',
+  syscall: 'readlink',
+  path: 'C:\\Users\\Bro\\OneDrive\\pc\\Desktop\\watch_your_back\\app\\node_modules\\react-native\\node_modules\\flow-estree\\dist'
+}
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+█ ▄▄▄▄▄ ██▄▄ ▀▀██ █ ▄▄▄▄▄ █
+█ █   █ █▀▄  █▀▀█▄█ █   █ █
+█ █▄▄▄█ █▄▀ █▄▄▄█▀█ █▄▄▄█ █
+█▄▄▄▄▄▄▄█▄▀▄█ █▄█▄█▄▄▄▄▄▄▄█
+█  ▀█▀ ▄ ▀▄ █▄▄█  ▀██ ▄▀▀██
+█▀ ▀▄██▄▀█▄▀ ▄██ ▀█▄▀ ▄█▄ █
+█ ▀ ▄  ▄▀▀▄ █▀▀ ▀▄ ▄▄██▀ ██
+█ █▄▄▀█▄  ▀▄█▀█▀ ▀█▄▄▀▄   █
+█▄█▄██▄▄█ ███▄▄▀  ▄▄▄   ▄▄█
+█ ▄▄▄▄▄ █  █▀▄▄ █ █▄█ ███▄█
+█ █   █ ██▄█▄▀▀▀▄▄▄  ▄ ▄  █
+█ █▄▄▄█ █▀▀▄█▀ ▄█ ▄▀▀██▄█ █
+█▄▄▄▄▄▄▄█▄▄█▄▄▄█▄▄▄▄▄▄███▄█
+
+› Scan the QR code above to open in Expo Go.
+› Metro: exp://11.220.2.17:8081
+› Web: http://localhost:8081
+
+› Using Expo Go
+› Press s │ switch to development build
+
+› Press a │ open Android
+› Press w │ open web
+
+› Press j │ open debugger
+› Press r │ reload app
+› Press m │ toggle menu
+› shift+m │ more tools
+› Press o │ open project code in your editor
+
+› Press ? │ show all commands
+
+Logs for your project will appear below. Press Ctrl+C to exit.
