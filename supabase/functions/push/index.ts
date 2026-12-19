@@ -6,7 +6,8 @@ Deno.serve(async (req) => {
   if (req.headers.get('x-webhook-secret') !== Deno.env.get('PUSH_WEBHOOK_SECRET') || !Deno.env.get('PUSH_WEBHOOK_SECRET')) return json({ error: 'forbidden' }, 403);
   const rec = (await req.json())?.record;
   if (!rec?.user_id) return json({ ok: true });
-  const { data: p } = await serviceClient().from('profiles').select('push_token').eq('id', rec.user_id).maybeSingle();
+  const { data: p, error: lookupErr } = await serviceClient().from('profiles').select('push_token').eq('id', rec.user_id).maybeSingle();
+if (lookupErr) { console.error('profile lookup failed:', lookupErr.message); return json({ ok: false, error: lookupErr.message }, 500); }
   if (!p?.push_token) return json({ ok: true, skipped: 'no token' });
   const res = await fetch('https://exp.host/--/api/v2/push/send', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
