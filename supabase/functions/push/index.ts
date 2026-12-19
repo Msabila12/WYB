@@ -12,5 +12,9 @@ Deno.serve(async (req) => {
     method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ to: p.push_token, title: rec.title, body: rec.body, sound: 'default', channelId: 'default', data: { orderId: rec.order_id ?? null } }),
   });
-  return json({ ok: res.ok });
+    const out = await res.json().catch(() => ({}));
+  const t = out?.data;
+  console.log('expo push result', JSON.stringify({ status: t?.status, message: t?.message, error: t?.details?.error }));
+  if (t?.details?.error === 'DeviceNotRegistered') await serviceClient().from('profiles').update({ push_token: null }).eq('id', rec.user_id);
+  return json({ ok: res.ok, status: t?.status ?? null });
 });
