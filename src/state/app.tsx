@@ -61,7 +61,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const [o, n] = await Promise.all([api.listOrders(), api.listNotifications()]);
         setOrders(o); setNotifications(n);
         if (seen.current === null) seen.current = new Set(n.map((x) => x.id));
-        else for (const x of n) if (!seen.current.has(x.id)) { seen.current.add(x.id); if (!x.read) void showLocal(x.title, x.body); }
+        else for (const x of n) if (!seen.current.has(x.id)) { seen.current.add(x.id); if (!x.read) void showLocal(x.title, x.body, x.orderId); }
       } else { setOrders([]); setNotifications([]); }
     } catch { /* offline: keep what we have */ }
     setLoaded(true);

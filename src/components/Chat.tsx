@@ -1,3 +1,5 @@
+import { useFocusEffect } from 'expo-router';
+import { setChatOpen } from '../lib/push';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -18,6 +20,7 @@ export function Chat({ threadId, emptyTitle = 'Tuandikie', emptySub = 'Uliza cho
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const ref = useRef<FlatList<ChatMessage>>(null);
+useFocusEffect(useCallback(() => { setChatOpen(true); return () => setChatOpen(false); }, []));
 
   const load = useCallback(async () => { try { setMsgs(await api.listMessages(threadId)); } catch { /* ignore */ } }, [threadId]);
   useEffect(() => { void load(); const off = api.subscribe(() => void load()); return off; }, [load]);

@@ -1,13 +1,34 @@
-import { Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UIProvider } from '../src/components/Sheet';
-import { AppProvider } from '../src/state/app';
+import { AppProvider, useApp } from '../src/state/app';
 import { useTheme } from '../src/theme';
+
+// constant per platform, so hook order never changes
+const useLastResponse = Platform.OS === 'web' ? () => null : Notifications.useLastNotificationResponse;
+
+function useOpenFromNotification() {
+  const { ready, user } = useApp();
+  const last = useLastResponse();
+  const handled = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready || !user || !last) return;
+    const id = last.notification.request.identifier;
+    if (handled.current === id) return;
+    handled.current = id;
+    const d = (last.notification.request.content.data ?? {}) as { orderId?: string | null };
+    if (d.orderId) router.push({ pathname: '/order/[id]', params: { id: d.orderId } });
+    else router.push(user.role === 'admin' ? '/(admin)/messages' : user.role === 'courier' ? '/(courier)/messages' : '/(customer)/messages');
+  }, [last, ready, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+}
 
 function Shell() {
   const { c } = useTheme();
+  useOpenFromNotification();
   return (
     <>
       <StatusBar style={c.mode === 'dark' ? 'light' : 'dark'} />
