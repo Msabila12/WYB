@@ -5,8 +5,8 @@ Deno.serve(async (req) => {
   const pre = preflight(req); if (pre) return pre;
   try {
     const me = await requireProfile(req);
-    const ip = req.headers.get('x-forwarded-for') ?? 'anon';
-    if (rateLimited(`as:${me?.id ?? ip}`, 40, 60_000)) return json({ error: 'Polepole kidogo.' }, 429);
+if (!me) return json({ error: 'Ingia kwanza.' }, 401);
+if (rateLimited(`as:${me.id}`, 40, 60_000)) return json({ error: 'Polepole kidogo.' }, 429);
     const { query, items } = await req.json();
     const q = String(query ?? '').slice(0, 300);
     if (!q.trim() || !Array.isArray(items)) return json({ ids: [] });
