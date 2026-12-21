@@ -30,6 +30,7 @@ export interface Api {
   listStaff(): Promise<Profile[]>;
   createStaff(input: StaffInput): Promise<Profile>;
   updateStaff(id: string, patch: Partial<Pick<Profile, 'active' | 'regions' | 'districts' | 'fullName'>>): Promise<void>;
+	resetPassword(userId: string, password: string): Promise<void>;
   // notifications + chat
   listNotifications(): Promise<AppNotification[]>;
   markNotificationsRead(): Promise<void>;

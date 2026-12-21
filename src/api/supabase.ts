@@ -167,6 +167,10 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const { error } = await sb.from('profiles').update({ active: patch.active, regions: patch.regions, districts: patch.districts, full_name: patch.fullName }).eq('id', id);
       fail(error);
     },
+	async resetPassword(userId, password) {
+  const { data, error } = await sb.functions.invoke('admin-reset-password', { body: { userId, password } });
+  if (error) throw new Error((data as Row | null)?.error ?? error.message);
+},
 
     async listNotifications() {
       const { data, error } = await sb.from('notifications').select('*').eq('user_id', meId!).order('created_at', { ascending: false }).limit(100);

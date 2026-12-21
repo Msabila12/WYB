@@ -20,7 +20,17 @@ Deno.serve(async (req) => {
     // a regional admin may only create staff inside their own area
     const { data: mine } = await db.from('profiles').select('regions,districts').eq('id', me.id).single();
     const scoped = (mine?.regions?.length ?? 0) + (mine?.districts?.length ?? 0) > 0;
-    if (scoped && (role === 'admin' || regions.some((r) => !mine!.regions.includes(r)))) return json({ error: 'Huruhusiwi nje ya eneo lako.' }, 403);
+    if (scoped) {
+  const out = () => json({ error: 'Huruhusiwi nje ya eneo lako.' }, 403);
+  if (role === 'admin') return out();
+  if (!regions.length && !districts.length) return out();          // empty would mean "everywhere"
+  if (regions.some((r) => !mine!.regions.includes(r))) return out();
+  if (districts.length) {
+    const { data: rows } = await db.from('service_areas').select('region,district').in('district', districts);
+    const ok = districts.every((d) => mine!.districts.includes(d) || (rows ?? []).some((x) => x.district === d && mine!.regions.includes(x.region)));
+    if (!ok) return out();
+  }
+}
 
     const { data, error } = await db.auth.admin.createUser({ email: phoneEmail(b.phone), password: b.password, email_confirm: true, user_metadata: { full_name: name, phone: b.phone } });
     if (error) return json({ error: /already/i.test(error.message) ? 'Namba hii imeshasajiliwa.' : error.message }, 400);

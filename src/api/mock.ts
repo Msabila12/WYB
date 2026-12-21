@@ -212,7 +212,14 @@ export function createMockApi(): Api {
       s.users.push(u); s.emit(); return strip(u);
     },
     async updateStaff(id, patch) { const u = s.users.find((x) => x.id === id); if (u) Object.assign(u, patch); s.emit(); },
-
+	async resetPassword(userId, password) {
+  if (mine().role !== 'admin') throw new Error('Huruhusiwi.');
+  if (password.length < 6) throw new Error('Nenosiri liwe angalau herufi 6.');
+  const u = s.users.find((x) => x.id === userId);
+  if (!u) throw new Error('Mtumiaji hapatikani.');
+  u.password = password;
+},
+	
     async listNotifications() { return s.notes.filter((n) => n.userId === mine().id).map((n) => ({ ...n })); },
     async markNotificationsRead() { s.notes.forEach((n) => { if (n.userId === mine().id) n.read = true; }); s.emit(); },
     async listThreads(): Promise<Thread[]> {

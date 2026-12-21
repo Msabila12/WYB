@@ -10,6 +10,7 @@ import { localPhone, sameDay, withinDays } from '../../src/lib/format';
 import { useApp } from '../../src/state/app';
 import { radius, spacing, useTheme } from '../../src/theme';
 import type { Profile } from '../../src/types';
+import { ResetPassword } from '../../src/components/ResetPassword';
 
 export default function Couriers() {
   const { c } = useTheme();
@@ -18,6 +19,7 @@ export default function Couriers() {
   const [staff, setStaff] = useState<Profile[]>([]);
   const [add, setAdd] = useState(false);
   const [sel, setSel] = useState<Profile | null>(null);
+  const [reset, setReset] = useState(false);
   const load = () => api.listStaff().then((s) => setStaff(s.filter((x) => x.role === 'courier'))).catch(() => {});
   useEffect(() => { void load(); return api.subscribe(() => void load()); }, []);
   useEffect(() => { if (!add) void load(); }, [add]);
@@ -67,9 +69,11 @@ export default function Couriers() {
               <Toggle label="Akaunti inafanya kazi" value={sel.active} onChange={async (v) => { try { await api.updateStaff(sel.id, { active: v }); setSel({ ...sel, active: v }); await load(); toast(v ? 'Amewashwa' : 'Amezimwa'); } catch (e) { toast((e as Error).message, 'err'); } }} />
             </View>
             <Button icon="call" title="Piga simu" onPress={() => callPhone(sel.phone)} />
+            <Button kind="soft" icon="key" title="Weka nenosiri jipya" onPress={() => setReset(true)} />
           </View>
         ) : null}
       </Sheet>
+      {sel ? <ResetPassword userId={sel.id} name={sel.fullName} visible={reset} onClose={() => setReset(false)} /> : null}
     </View>
   );
 }
