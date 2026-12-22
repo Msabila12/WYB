@@ -55,17 +55,20 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
 
   /** Compress to WebP (as in the video's requirements) and upload to the public `media` bucket. */
   async function uploadImage(localUri: string, folder: string): Promise<string> {
-    if (/^https?:/.test(localUri)) return localUri;
-    const out = await ImageManipulator.manipulateAsync(localUri, [{ resize: { width: 900 } }], {
-      compress: 0.75, format: ImageManipulator.SaveFormat.WEBP,
-    });
+  if (/^https?:/.test(localUri)) return localUri;
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const put = async (width: number, name: string) => {
+    const out = await ImageManipulator.manipulateAsync(localUri, [{ resize: { width } }], { compress: 0.75, format: ImageManipulator.SaveFormat.WEBP });
     const buf = await (await fetch(out.uri)).arrayBuffer();
-    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
-    const { error } = await sb.storage.from('media').upload(path, buf, { contentType: 'image/webp', upsert: false });
+    const path = `${folder}/${name}.webp`;
+    const { error } = await sb.storage.from('media').upload(path, buf, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
     fail(error);
-    return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
-  }
-
+    return path;
+  };
+  const full = await put(800, stamp);
+  try { await put(240, `${stamp}-t`); } catch { /* the thumbnail is optional */ }
+  return sb.storage.from('media').getPublicUrl(full).data.publicUrl;
+}
   async function getOrder(id: string): Promise<Order> {
     const { data, error } = await sb.from('orders').select(ORDER_SELECT).eq('id', id).single();
     fail(error); return toOrder(data!);

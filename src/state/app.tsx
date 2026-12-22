@@ -20,6 +20,7 @@ interface AppState {
   slides: Slide[];
   settings: AppSettings;
   onboarded: boolean;
+  offline: boolean;
   /** Guest (not signed in) customers keep their chosen area locally. */
   guestArea: { region: string; district: string } | null;
   refresh: () => Promise<void>;
@@ -50,6 +51,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>({ aiEnabled: true });
   const [onboarded, setOnboarded] = useState(false);
   const [guestArea, setGuestArea] = useState<{ region: string; district: string } | null>(null);
+  const [offline, setOffline] = useState(false);
 	const [moreOrders, setMoreOrders] = useState(false);
 const limitRef = useRef(30);
   const seen = useRef<Set<string> | null>(null);
@@ -59,8 +61,9 @@ const limitRef = useRef(30);
   const loadStatic = useCallback(async () => {
     try {
       const [m, a, sl, st] = await Promise.all([api.listMenu(), api.listAreas(), api.listSlides(), api.getSettings()]);
-      setMenu(m); setAreas(a); setSlides(sl); setSettings(st);
-    } catch { /* offline: keep what we have */ }
+      setMenu(m); setAreas(a); setSlides(sl); setSettings(st); setOffline(false);
+      AsyncStorage.setItem('wyb_cache', JSON.stringify({ m, a, sl, st })).catch(() => {});
+    } catch { setOffline(true); }
     setLoaded(true);
   }, []);
 
@@ -69,10 +72,11 @@ const limitRef = useRef(30);
       if (!userRef.current) { setOrders([]); setNotifications([]); setMoreOrders(false); return; }
       const [o, n] = await Promise.all([api.listOrders(limitRef.current), api.listNotifications()]);
       setOrders(o); setNotifications(n);
+      setOffline(false);
       setMoreOrders(o.filter((x) => x.status === 'delivered' || x.status === 'cancelled').length >= limitRef.current);
       if (seen.current === null) seen.current = new Set(n.map((x) => x.id));
       else for (const x of n) if (!seen.current.has(x.id)) { seen.current.add(x.id); if (!x.read) void showLocal(x.title, x.body, x.orderId); }
-    } catch { /* offline: keep what we have */ }
+    } catch { setOffline(true); }
   }, []);
 
   const refresh = useCallback(async () => { await Promise.all([loadStatic(), loadLive()]); }, [loadStatic, loadLive]);
@@ -80,7 +84,8 @@ const limitRef = useRef(30);
   // boot
   useEffect(() => {
     (async () => {
-      const [theme, ob, ga] = await Promise.all([AsyncStorage.getItem('wyb_theme'), AsyncStorage.getItem('wyb_onboarded'), AsyncStorage.getItem('wyb_area')]);
+      const [theme, ob, ga, cache] = await Promise.all([AsyncStorage.getItem('wyb_theme'), AsyncStorage.getItem('wyb_onboarded'), AsyncStorage.getItem('wyb_area'), AsyncStorage.getItem('wyb_cache')]);
+      if (cache) { try { const k = JSON.parse(cache); setMenu(k.m ?? []); setAreas(k.a ?? []); setSlides(k.sl ?? []); if (k.st) setSettings(k.st); setLoaded(true); } catch { /* bad cache */ } }
       if (theme === 'dark' || theme === 'light') setMode(theme);
       setOnboarded(ob === '1');
       if (ga) setGuestArea(JSON.parse(ga));
@@ -112,7 +117,7 @@ const limitRef = useRef(30);
   }, [mode, system]);
 
   const value: AppState = {
-    ready, loaded, user, menu, orders, notifications, unread: notifications.filter((n) => !n.read).length, areas, slides, settings, onboarded, guestArea,
+    ready, loaded, user, menu, orders, notifications, unread: notifications.filter((n) => !n.read).length, areas, slides, settings, onboarded, guestArea, offline,
     refresh,
     signIn: async (phone, password) => { const p = await api.signIn(phone, password); setUser(p); return p; },
     signUp: async (fullName, phone, password) => {
@@ -121,7 +126,7 @@ const limitRef = useRef(30);
       if (ga) { await api.updateProfile({ region: ga.region, district: ga.district }); p.region = ga.region; p.district = ga.district; }
       setUser(p); return p;
     },
-    signOut: async () => { limitRef.current = 30; await api.signOut(); setUser(null); setOrders([]); setNotifications([]); },
+    signOut: async () => { limitRef.current = 30; void AsyncStorage.removeItem('wyb_cache'); await api.signOut(); setUser(null); setOrders([]); setNotifications([]); },
     chooseArea: async (region, district) => {
       setGuestArea({ region, district });
       await AsyncStorage.setItem('wyb_area', JSON.stringify({ region, district }));

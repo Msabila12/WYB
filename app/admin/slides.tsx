@@ -32,7 +32,7 @@ export default function Slides() {
       <Text style={{ color: c.sub, marginBottom: 12 }}>Slaidi hizi huonekana mteja mpya anapofungua programu mara ya kwanza.</Text>
       {slides.length ? slides.map((s) => (
         <Card key={s.id} onPress={() => setEdit(s)} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', opacity: s.visible ? 1 : 0.5 }}>
-          <View style={{ width: 70 }}><Photo uri={s.imageUrl} height={56} round={10} /></View>
+          <View style={{ width: 70 }}><Photo uri={s.imageUrl} height={56} round={10} thumb /></View>
           <View style={{ flex: 1 }}><Text style={{ color: c.text, fontWeight: '800' }}>{s.sort}. {s.title}</Text><Text style={{ color: c.sub, fontSize: 12 }} numberOfLines={2}>{s.body}</Text></View>
         </Card>
       )) : <Empty icon="images-outline" title="Hakuna slaidi" />}

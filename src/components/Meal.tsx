@@ -7,15 +7,20 @@ import { radius, spacing, useTheme } from '../theme';
 import type { MenuItem } from '../types';
 import { Button } from './ui';
 
-export function Photo({ uri, height = 180, round = radius.lg }: { uri?: string; height?: number; round?: number }) {
+const thumbUrl = (u: string) => (/^https?:\/\/.+\.webp$/.test(u) && !/-t\.webp$/.test(u) ? u.replace(/\.webp$/, '-t.webp') : u);
+
+export function Photo({ uri, height = 180, round = radius.lg, thumb }: { uri?: string; height?: number; round?: number; thumb?: boolean }) {
   const { c } = useTheme();
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => { setFailed(false); }, [uri]);
   if (!uri) return (
     <View style={{ height, backgroundColor: c.soft, borderRadius: round, alignItems: 'center', justifyContent: 'center' }}>
       <Ionicons name="restaurant-outline" size={Math.min(48, height / 2.5)} color={c.brand} />
     </View>
   );
+  const src = thumb && !failed ? thumbUrl(uri) : uri;
   // expo-image caches on disk + memory, so lists stay fast and survive flaky networks
-  return <Image source={{ uri }} style={{ height, borderRadius: round, backgroundColor: c.soft }} contentFit="cover" transition={200} cachePolicy="memory-disk" recyclingKey={uri} accessibilityIgnoresInvertColors />;
+  return <Image source={{ uri: src }} onError={() => { if (src !== uri) setFailed(true); }} style={{ height, borderRadius: round, backgroundColor: c.soft }} contentFit="cover" transition={200} cachePolicy="memory-disk" recyclingKey={src} accessibilityIgnoresInvertColors />;
 }
 
 export function MealCard({ item, onOrder }: { item: MenuItem; onOrder: () => void }) {
@@ -46,7 +51,7 @@ export function MealRow({ item, right, onPress }: { item: MenuItem; right?: Reac
   const { c } = useTheme();
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
-      <View style={{ width: 64 }}><Photo uri={item.imageUrl} height={52} round={radius.sm} /></View>
+      <View style={{ width: 64 }}><Photo uri={item.imageUrl} height={52} round={radius.sm} thumb /></View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: c.text, fontWeight: '700' }} numberOfLines={1}>{item.name}</Text>
         <Text style={{ color: c.sub, fontSize: 12 }}>{tzs(item.price)} · {item.kind === 'drink' ? 'Kinywaji' : 'Chakula'}{isNew(item.createdAt) ? ' · Mpya' : ''}</Text>

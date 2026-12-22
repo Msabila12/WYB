@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { OfflineBanner } from '../src/components/OfflineBanner';
 import { UIProvider } from '../src/components/Sheet';
 import { AppProvider, useApp } from '../src/state/app';
 import { useTheme } from '../src/theme';
@@ -32,6 +33,7 @@ function Shell() {
   return (
     <>
       <StatusBar style={c.mode === 'dark' ? 'light' : 'dark'} />
+      <OfflineBanner />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, headerStyle: { backgroundColor: c.bg }, headerTintColor: c.text, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' }}>
         <Stack.Screen name="order/[id]" options={{ headerShown: true, title: 'Oda' }} />
         <Stack.Screen name="chat/[threadId]" options={{ headerShown: true, title: 'Ujumbe' }} />
