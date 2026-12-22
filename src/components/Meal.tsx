@@ -51,7 +51,7 @@ export function MealRow({ item, right, onPress }: { item: MenuItem; right?: Reac
   const { c } = useTheme();
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
-      <View style={{ width: 64 }}><Photo uri={item.imageUrl} height={52} round={radius.sm} thumb /></View>
+      <View style={{ width: 64 }}><Photo uri={item.imageUrl} height={52} round={radius.sm} /></View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: c.text, fontWeight: '700' }} numberOfLines={1}>{item.name}</Text>
         <Text style={{ color: c.sub, fontSize: 12 }}>{tzs(item.price)} · {item.kind === 'drink' ? 'Kinywaji' : 'Chakula'}{isNew(item.createdAt) ? ' · Mpya' : ''}</Text>
