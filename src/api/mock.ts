@@ -172,14 +172,16 @@ export function createMockApi(): Api {
       s.emit();
       return { status: 'paid', reference: o.paymentRef };
     },
-    async listOrders() {
-      const u = mine();
-      let list = s.orders;
-      if (u.role === 'customer') list = list.filter((o) => o.customerId === u.id);
-      else if (u.role === 'courier') list = list.filter((o) => o.courierId === u.id);
-      else list = list.filter((o) => covers(u, o) && o.paymentStatus === 'paid');
-      return list.map((o) => ({ ...o }));
-    },
+    async listOrders(finishedLimit = 30) {
+  const u = mine();
+  let list = s.orders;
+  if (u.role === 'customer') list = list.filter((o) => o.customerId === u.id);
+  else if (u.role === 'courier') list = list.filter((o) => o.courierId === u.id);
+  else list = list.filter((o) => covers(u, o) && o.paymentStatus === 'paid');
+  const fin = (o: Order) => o.status === 'delivered' || o.status === 'cancelled';
+  return [...list.filter((o) => !fin(o)), ...list.filter(fin).slice(0, finishedLimit)]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((o) => ({ ...o }));
+},
     async setOrderStatus(id, status) {
       const u = mine();
       const o = s.orders.find((x) => x.id === id);
@@ -230,7 +232,23 @@ export function createMockApi(): Api {
         return { threadId, name: u?.fullName ?? 'Mteja', phone: u?.phone ?? '', last: last.body, at: last.createdAt, unread: !last.fromStaff };
       }).sort((a, b) => b.at.localeCompare(a.at));
     },
-    async listMessages(threadId) { return s.msgs.filter((m) => m.threadId === threadId).map((m) => ({ ...m })); },
+    async listMessages(threadId, limit = 50) { return s.msgs.filter((m) => m.threadId === threadId).slice(-limit).map((m) => ({ ...m })); },
+async deliveryStats() {
+  const done = (await api.listOrders(100000)).filter((o) => o.status === 'delivered');
+  const day = (iso: string) => new Date(iso).toDateString();
+  const t = new Date().toDateString();
+  const within = (iso: string, d: number) => Date.now() - new Date(iso).getTime() < d * 86400000;
+  const byCourier = done.filter((o) => o.courierId);
+  const by: Record<string, number> = {};
+  byCourier.filter((o) => day(o.updatedAt) === t).forEach((o) => { by[o.courierId!] = (by[o.courierId!] ?? 0) + 1; });
+  return {
+    todayAll: done.filter((o) => day(o.updatedAt) === t).length,
+    today: byCourier.filter((o) => day(o.updatedAt) === t).length,
+    week: byCourier.filter((o) => within(o.updatedAt, 7)).length,
+    month: byCourier.filter((o) => within(o.updatedAt, 30)).length,
+    byCourierToday: by,
+  };
+},
     async sendMessage(threadId, body) {
       const u = mine();
       const m: ChatMessage = { id: uid('c'), threadId, senderId: u.id, fromStaff: u.role === 'admin', body, createdAt: now(), senderName: u.fullName };

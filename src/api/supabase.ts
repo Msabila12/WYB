@@ -137,12 +137,15 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       }
       return { status: 'pending', message: 'Bado tunasubiri uthibitisho wa malipo.' };
     },
-    async listOrders() {
-      const { data, error } = await sb.from('orders').select(ORDER_SELECT).order('created_at', { ascending: false }).limit(300);
-      fail(error);
-      const all = (data ?? []).map(toOrder);
-      return meRole === 'admin' ? all.filter((o) => o.paymentStatus === 'paid') : all;
-    },
+    async listOrders(finishedLimit = 30) {
+  const base = () => sb.from('orders').select(ORDER_SELECT);
+  let active = base().not('status', 'in', '(delivered,cancelled)').order('created_at', { ascending: false }).limit(200);
+  let done = base().in('status', ['delivered', 'cancelled']).order('created_at', { ascending: false }).limit(finishedLimit);
+  if (meRole === 'admin') { active = active.eq('payment_status', 'paid'); done = done.eq('payment_status', 'paid'); }
+  const [a, d] = await Promise.all([active, done]);
+  fail(a.error); fail(d.error);
+  return [...(a.data ?? []), ...(d.data ?? [])].map(toOrder).sort((x, y) => y.createdAt.localeCompare(x.createdAt));
+},
     async setOrderStatus(id, status: OrderStatus) {
       const { error } = await sb.rpc('set_order_status', { p_order: id, p_status: status });
       fail(error); return getOrder(id);
@@ -179,18 +182,21 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
     async markNotificationsRead() { await sb.from('notifications').update({ read: true }).eq('user_id', meId!).eq('read', false); },
     async listThreads(): Promise<Thread[]> {
-      const { data, error } = await sb.from('messages').select('*, thread:profiles!messages_thread_id_fkey(full_name, phone)').order('created_at', { ascending: false }).limit(500);
-      fail(error);
-      const seen = new Map<string, Thread>();
-      for (const r of data ?? []) if (!seen.has(r.thread_id))
-        seen.set(r.thread_id, { threadId: r.thread_id, name: r.thread?.full_name ?? 'Mteja', phone: r.thread?.phone ?? '', last: r.body, at: r.created_at, unread: !r.from_staff });
-      return [...seen.values()];
-    },
-    async listMessages(threadId) {
-      const { data, error } = await sb.from('messages').select('*').eq('thread_id', threadId).order('created_at');
-      fail(error);
-      return (data ?? []).map((r): ChatMessage => ({ id: r.id, threadId: r.thread_id, senderId: r.sender_id, fromStaff: r.from_staff, body: r.body, createdAt: r.created_at }));
-    },
+  const { data, error } = await sb.rpc('list_threads', { p_limit: 100 });
+  fail(error);
+  return (data ?? []).map((r: Row): Thread => ({ threadId: r.thread_id, name: r.name || 'Mteja', phone: r.phone ?? '', last: r.last_body, at: r.last_at, unread: r.unread }));
+},
+async listMessages(threadId, limit = 50) {
+  const { data, error } = await sb.from('messages').select('*').eq('thread_id', threadId).order('created_at', { ascending: false }).limit(limit);
+  fail(error);
+  return (data ?? []).reverse().map((r): ChatMessage => ({ id: r.id, threadId: r.thread_id, senderId: r.sender_id, fromStaff: r.from_staff, body: r.body, createdAt: r.created_at }));
+},
+async deliveryStats() {
+  const { data, error } = await sb.rpc('delivery_stats');
+  fail(error);
+  const d = (data ?? {}) as Row;
+  return { todayAll: d.todayAll ?? 0, today: d.today ?? 0, week: d.week ?? 0, month: d.month ?? 0, byCourierToday: d.byCourierToday ?? {} };
+},
     async sendMessage(threadId, body) {
       const { data, error } = await sb.from('messages').insert({ thread_id: threadId, sender_id: meId, from_staff: meRole === 'admin', body }).select('*').single();
       fail(error);

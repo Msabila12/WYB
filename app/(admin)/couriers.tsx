@@ -6,7 +6,8 @@ import { Sheet, useUI } from '../../src/components/Sheet';
 import { StaffEditor } from '../../src/components/StaffEditor';
 import { Avatar, Button, Card, Empty, H1, Page, Toggle } from '../../src/components/ui';
 import { callPhone } from '../../src/lib/device';
-import { localPhone, sameDay, withinDays } from '../../src/lib/format';
+import { localPhone } from '../../src/lib/format';
+import { useDeliveryStats } from '../../src/lib/useStats';
 import { useApp } from '../../src/state/app';
 import { radius, spacing, useTheme } from '../../src/theme';
 import type { Profile } from '../../src/types';
@@ -20,16 +21,14 @@ export default function Couriers() {
   const [add, setAdd] = useState(false);
   const [sel, setSel] = useState<Profile | null>(null);
   const [reset, setReset] = useState(false);
+  const st = useDeliveryStats();
+  const today = st.today, week = st.week, month = st.month;
+  const todayOf = (id: string) => st.byCourierToday[id] ?? 0;
   const load = () => api.listStaff().then((s) => setStaff(s.filter((x) => x.role === 'courier'))).catch(() => {});
   useEffect(() => { void load(); return api.subscribe(() => void load()); }, []);
   useEffect(() => { if (!add) void load(); }, [add]);
 
-  const done = orders.filter((o) => o.status === 'delivered' && o.courierId);
-  const today = done.filter((o) => sameDay(o.updatedAt)).length;
-  const week = done.filter((o) => withinDays(o.updatedAt, 7)).length;
-  const month = done.filter((o) => withinDays(o.updatedAt, 30)).length;
   const active = (id: string) => orders.filter((o) => o.courierId === id && ['on_the_way', 'arrived'].includes(o.status)).length;
-  const todayOf = (id: string) => done.filter((o) => o.courierId === id && sameDay(o.updatedAt)).length;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>

@@ -29,6 +29,8 @@ interface AppState {
   chooseArea: (region: string, district: string) => Promise<void>;
   finishOnboarding: () => Promise<void>;
   saveSettings: (s: AppSettings) => Promise<void>;
+	hasMoreOrders: boolean;
+loadMoreOrders: () => Promise<void>;
 }
 
 const Ctx = createContext<AppState>(null as unknown as AppState);
@@ -48,6 +50,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>({ aiEnabled: true });
   const [onboarded, setOnboarded] = useState(false);
   const [guestArea, setGuestArea] = useState<{ region: string; district: string } | null>(null);
+	const [moreOrders, setMoreOrders] = useState(false);
+const limitRef = useRef(30);
   const seen = useRef<Set<string> | null>(null);
   const userRef = useRef<Profile | null>(null);
   userRef.current = user;
@@ -62,9 +66,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const loadLive = useCallback(async () => {
     try {
-      if (!userRef.current) { setOrders([]); setNotifications([]); return; }
-      const [o, n] = await Promise.all([api.listOrders(), api.listNotifications()]);
+      if (!userRef.current) { setOrders([]); setNotifications([]); setMoreOrders(false); return; }
+      const [o, n] = await Promise.all([api.listOrders(limitRef.current), api.listNotifications()]);
       setOrders(o); setNotifications(n);
+      setMoreOrders(o.filter((x) => x.status === 'delivered' || x.status === 'cancelled').length >= limitRef.current);
       if (seen.current === null) seen.current = new Set(n.map((x) => x.id));
       else for (const x of n) if (!seen.current.has(x.id)) { seen.current.add(x.id); if (!x.read) void showLocal(x.title, x.body, x.orderId); }
     } catch { /* offline: keep what we have */ }
@@ -116,7 +121,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (ga) { await api.updateProfile({ region: ga.region, district: ga.district }); p.region = ga.region; p.district = ga.district; }
       setUser(p); return p;
     },
-    signOut: async () => { await api.signOut(); setUser(null); setOrders([]); setNotifications([]); },
+    signOut: async () => { limitRef.current = 30; await api.signOut(); setUser(null); setOrders([]); setNotifications([]); },
     chooseArea: async (region, district) => {
       setGuestArea({ region, district });
       await AsyncStorage.setItem('wyb_area', JSON.stringify({ region, district }));
@@ -124,6 +129,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     finishOnboarding: async () => { setOnboarded(true); await AsyncStorage.setItem('wyb_onboarded', '1'); },
     saveSettings: async (s) => { await api.saveSettings(s); setSettings(s); },
+    hasMoreOrders: moreOrders,
+    loadMoreOrders: async () => { limitRef.current += 30; await loadLive(); },
   };
 
   return (

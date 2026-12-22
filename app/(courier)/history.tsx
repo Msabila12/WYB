@@ -1,16 +1,17 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { OrderCard } from '../../src/components/OrderCard';
-import { Empty, H1, Page } from '../../src/components/ui';
-import { sameDay, withinDays } from '../../src/lib/format';
+import { Button, Empty, H1, Page } from '../../src/components/ui';
+import { useDeliveryStats } from '../../src/lib/useStats';
 import { useApp } from '../../src/state/app';
 import { spacing, useTheme } from '../../src/theme';
 
 export default function History() {
   const { c } = useTheme();
-  const { orders } = useApp();
+  const { orders, hasMoreOrders, loadMoreOrders } = useApp();
   const done = orders.filter((o) => o.status === 'delivered');
-  const stats: [string, number, boolean][] = [['Leo', done.filter((o) => sameDay(o.updatedAt)).length, true], ['Wiki hii', done.filter((o) => withinDays(o.updatedAt, 7)).length, false], ['Mwezi huu', done.filter((o) => withinDays(o.updatedAt, 30)).length, false]];
+  const st = useDeliveryStats();
+  const stats: [string, number, boolean][] = [['Leo', st.today, true], ['Wiki hii', st.week, false], ['Mwezi huu', st.month, false]];
   return (
     <Page>
       <H1 sub="Oda ulizokamilisha">Historia</H1>
@@ -22,6 +23,7 @@ export default function History() {
         ))}
       </View>
       {done.length ? done.map((o) => <OrderCard key={o.id} order={o} who="courier" />) : <Empty icon="time-outline" title="Bado hujakamilisha oda" />}
+      {hasMoreOrders ? <Button kind="ghost" title="Onyesha zaidi" onPress={loadMoreOrders} /> : null}
     </Page>
   );
 }

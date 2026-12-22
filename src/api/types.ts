@@ -23,7 +23,7 @@ export interface Api {
   // orders
   createOrder(input: CreateOrderInput): Promise<Order>;
   payOrder(orderId: string, payPhone: string): Promise<PaymentResult>;
-  listOrders(): Promise<Order[]>;
+  listOrders(finishedLimit?: number): Promise<Order[]>;
   setOrderStatus(id: string, status: OrderStatus): Promise<Order>;
   assignCourier(orderId: string, courierId: string): Promise<Order>;
   // staff (admin only)
@@ -35,8 +35,9 @@ export interface Api {
   listNotifications(): Promise<AppNotification[]>;
   markNotificationsRead(): Promise<void>;
   listThreads(): Promise<Thread[]>;
-  listMessages(threadId: string): Promise<ChatMessage[]>;
+  listMessages(threadId: string, limit?: number): Promise<ChatMessage[]>;
   sendMessage(threadId: string, body: string): Promise<ChatMessage>;
+	deliveryStats(): Promise<DeliveryStats>;
   // onboarding + areas + settings
   listSlides(): Promise<Slide[]>;
   saveSlide(slide: Partial<Slide> & { title: string }, localImageUri?: string): Promise<Slide>;
@@ -52,3 +53,5 @@ export interface Api {
   // realtime ping: callback fires whenever something relevant to this user changed
   subscribe(cb: (tables?: string[]) => void): Unsub;
 }
+
+export interface DeliveryStats { todayAll: number; today: number; week: number; month: number; byCourierToday: Record<string, number> }

@@ -22,9 +22,11 @@ export function Chat({ threadId, emptyTitle = 'Tuandikie', emptySub = 'Uliza cho
   const ref = useRef<FlatList<ChatMessage>>(null);
 useFocusEffect(useCallback(() => { setChatOpen(true); return () => setChatOpen(false); }, []));
 
-  const load = useCallback(async () => { try { setMsgs(await api.listMessages(threadId)); } catch { /* ignore */ } }, [threadId]);
+  const [limit, setLimit] = useState(50);
+  const load = useCallback(async () => { try { setMsgs(await api.listMessages(threadId, limit)); } catch { /* ignore */ } }, [threadId, limit]);
   useEffect(() => { void load(); const off = api.subscribe((t) => { if (!t || t.includes('messages')) void load(); }); return off; }, [load]);
-  useEffect(() => { setTimeout(() => ref.current?.scrollToEnd({ animated: true }), 50); }, [msgs.length]);
+  const lastId = msgs[msgs.length - 1]?.id;
+  useEffect(() => { setTimeout(() => ref.current?.scrollToEnd({ animated: true }), 50); }, [lastId]);
 
   const send = async () => {
     const body = text.trim();
@@ -37,6 +39,7 @@ useFocusEffect(useCallback(() => { setChatOpen(true); return () => setChatOpen(f
       <FlatList
         ref={ref} data={msgs} keyExtractor={(m) => m.id} contentContainerStyle={{ padding: spacing.lg, flexGrow: 1 }}
         ListEmptyComponent={<Empty icon="chatbubbles-outline" title={emptyTitle} sub={emptySub} />}
+        ListHeaderComponent={msgs.length >= limit ? <Pressable accessibilityRole="button" onPress={() => setLimit((l) => l + 50)} style={{ alignSelf: 'center', paddingVertical: 8, marginBottom: 8 }}><Text style={{ color: c.brand, fontWeight: '700' }}>Ujumbe wa zamani</Text></Pressable> : undefined}
         renderItem={({ item }) => {
           const mine = item.senderId === user?.id;
           return (

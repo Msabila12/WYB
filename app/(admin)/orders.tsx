@@ -4,8 +4,8 @@ import { api } from '../../src/api';
 import { CourierPicker } from '../../src/components/CourierPicker';
 import { OrderCard } from '../../src/components/OrderCard';
 import { useUI } from '../../src/components/Sheet';
-import { Chip, ChipRow, Empty, H1, Page } from '../../src/components/ui';
-import { sameDay } from '../../src/lib/format';
+import { Button, Chip, ChipRow, Empty, H1, Page } from '../../src/components/ui';
+import { useDeliveryStats } from '../../src/lib/useStats';
 import { useApp } from '../../src/state/app';
 import { spacing, useTheme } from '../../src/theme';
 import type { Order, OrderStatus } from '../../src/types';
@@ -17,15 +17,16 @@ const TABS: { key: string; label: string; match: OrderStatus[] }[] = [
 
 export default function AdminOrders() {
   const { c } = useTheme();
-  const { orders, user, refresh } = useApp();
+  const { orders, user, refresh, hasMoreOrders, loadMoreOrders } = useApp();
   const { toast } = useUI();
+  const stats = useDeliveryStats();
   const [tab, setTab] = useState('new');
   const [busy, setBusy] = useState<string | null>(null);
   const [assign, setAssign] = useState<Order | null>(null);
   const cur = TABS.find((t) => t.key === tab)!;
   const list = orders.filter((o) => cur.match.includes(o.status));
   const inProgress = orders.filter((o) => !['delivered', 'cancelled'].includes(o.status)).length;
-  const doneToday = orders.filter((o) => o.status === 'delivered' && sameDay(o.updatedAt)).length;
+  const doneToday = stats.todayAll;
 
   const step = async (o: Order, s: OrderStatus, msg: string) => {
     setBusy(o.id);
@@ -48,6 +49,7 @@ export default function AdminOrders() {
       <ChipRow>{TABS.map((t) => <Chip key={t.key} label={`${t.label} ${orders.filter((o) => t.match.includes(o.status)).length || ''}`.trim()} active={tab === t.key} onPress={() => setTab(t.key)} />)}</ChipRow>
       <View style={{ height: spacing.sm }} />
       {list.length ? list.map((o) => <OrderCard key={o.id} order={o} who="admin" action={actionFor(o)} />) : <Empty icon="receipt-outline" title="Hakuna oda hapa" sub="Oda zilizolipiwa zitaonekana hapa mara moja." />}
+      {tab === 'done' && hasMoreOrders ? <Button kind="ghost" title="Onyesha zaidi" onPress={loadMoreOrders} /> : null}
       <CourierPicker order={assign} visible={!!assign} onClose={() => setAssign(null)} />
     </Page>
   );
