@@ -23,7 +23,7 @@ export function Chat({ threadId, emptyTitle = 'Tuandikie', emptySub = 'Uliza cho
 useFocusEffect(useCallback(() => { setChatOpen(true); return () => setChatOpen(false); }, []));
 
   const load = useCallback(async () => { try { setMsgs(await api.listMessages(threadId)); } catch { /* ignore */ } }, [threadId]);
-  useEffect(() => { void load(); const off = api.subscribe(() => void load()); return off; }, [load]);
+  useEffect(() => { void load(); const off = api.subscribe((t) => { if (!t || t.includes('messages')) void load(); }); return off; }, [load]);
   useEffect(() => { setTimeout(() => ref.current?.scrollToEnd({ animated: true }), 50); }, [msgs.length]);
 
   const send = async () => {

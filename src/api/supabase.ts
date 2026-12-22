@@ -250,10 +250,15 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
     subscribe(cb) {
       let t: ReturnType<typeof setTimeout> | undefined;
-      const ping = () => { if (t) clearTimeout(t); t = setTimeout(cb, 300); };
+      const pending = new Set<string>();
+      const ping = (table: string) => {
+        pending.add(table);
+        if (t) clearTimeout(t);
+        t = setTimeout(() => { const tb = [...pending]; pending.clear(); cb(tb); }, 300);
+      };
       let ch = sb.channel(`wyb-${Math.random().toString(36).slice(2)}`);
       for (const table of ['orders', 'notifications', 'messages', 'menu_items', 'profiles', 'service_areas', 'onboarding_slides'])
-        ch = ch.on('postgres_changes', { event: '*', schema: 'public', table }, ping);
+        ch = ch.on('postgres_changes', { event: '*', schema: 'public', table }, () => ping(table));
       ch.subscribe();
       return () => { if (t) clearTimeout(t); void sb.removeChannel(ch); };
     },

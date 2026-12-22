@@ -50,5 +50,5 @@ export interface Api {
   aiSearch(query: string, items: MenuItem[]): Promise<string[]>;
   aiAssist(question: string, items: MenuItem[]): Promise<string>;
   // realtime ping: callback fires whenever something relevant to this user changed
-  subscribe(cb: () => void): Unsub;
+  subscribe(cb: (tables?: string[]) => void): Unsub;
 }

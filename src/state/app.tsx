@@ -52,20 +52,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const userRef = useRef<Profile | null>(null);
   userRef.current = user;
 
-  const refresh = useCallback(async () => {
+  const loadStatic = useCallback(async () => {
     try {
-      const u = userRef.current;
       const [m, a, sl, st] = await Promise.all([api.listMenu(), api.listAreas(), api.listSlides(), api.getSettings()]);
       setMenu(m); setAreas(a); setSlides(sl); setSettings(st);
-      if (u) {
-        const [o, n] = await Promise.all([api.listOrders(), api.listNotifications()]);
-        setOrders(o); setNotifications(n);
-        if (seen.current === null) seen.current = new Set(n.map((x) => x.id));
-        else for (const x of n) if (!seen.current.has(x.id)) { seen.current.add(x.id); if (!x.read) void showLocal(x.title, x.body, x.orderId); }
-      } else { setOrders([]); setNotifications([]); }
     } catch { /* offline: keep what we have */ }
     setLoaded(true);
   }, []);
+
+  const loadLive = useCallback(async () => {
+    try {
+      if (!userRef.current) { setOrders([]); setNotifications([]); return; }
+      const [o, n] = await Promise.all([api.listOrders(), api.listNotifications()]);
+      setOrders(o); setNotifications(n);
+      if (seen.current === null) seen.current = new Set(n.map((x) => x.id));
+      else for (const x of n) if (!seen.current.has(x.id)) { seen.current.add(x.id); if (!x.read) void showLocal(x.title, x.body, x.orderId); }
+    } catch { /* offline: keep what we have */ }
+  }, []);
+
+  const refresh = useCallback(async () => { await Promise.all([loadStatic(), loadLive()]); }, [loadStatic, loadLive]);
 
   // boot
   useEffect(() => {
@@ -85,10 +90,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     seen.current = null;
     void refresh();
     if (user) void registerForPush().then((t) => { if (t) api.savePushToken(t).catch(() => {}); });
-    const off = api.subscribe(() => void refresh());
-    const t = setInterval(() => void refresh(), 20000); // safety net if realtime drops
-    return () => { off(); clearInterval(t); };
-  }, [ready, user?.id, refresh]);
+    const STATIC = ['menu_items', 'service_areas', 'onboarding_slides', 'app_settings'];
+    const LIVE = ['orders', 'notifications'];
+    const off = api.subscribe((tables) => {
+      if (!tables || tables.some((x) => STATIC.includes(x))) void loadStatic();
+      if (!tables || tables.some((x) => LIVE.includes(x))) void loadLive();
+    });
+    const live = setInterval(() => void loadLive(), 60000);      // safety net if realtime drops
+    const stat = setInterval(() => void loadStatic(), 300000);   // settings are not realtime
+    return () => { off(); clearInterval(live); clearInterval(stat); };
+  }, [ready, user?.id, refresh, loadStatic, loadLive]);
 
   const theme = useMemo(() => {
     const m = mode ?? (system === 'dark' ? 'dark' : 'light');

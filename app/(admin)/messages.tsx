@@ -11,7 +11,7 @@ export default function AdminMessages() {
   const { c } = useTheme();
   const [threads, setThreads] = useState<Thread[]>([]);
   const load = useCallback(() => { api.listThreads().then(setThreads).catch(() => {}); }, []);
-  useEffect(() => { load(); return api.subscribe(load); }, [load]);
+  useEffect(() => { load(); return api.subscribe((t) => { if (!t || t.includes('messages')) load(); }); }, [load]);
   return (
     <Page>
       <H1 sub="Wateja na wasambazaji wanaotuandikia">Mazungumzo</H1>
