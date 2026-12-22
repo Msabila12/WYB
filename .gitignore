@@ -9,6 +9,7 @@ ios/
 *.jks
 *.keystore
 supabase/.temp/
+backups/
 
 *firebase-adminsdk*.json
 service-account*.json
