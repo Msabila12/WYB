@@ -10,7 +10,7 @@ import { useApp } from '../state/app';
 import { spacing, useTheme } from '../theme';
 import type { Fulfillment, MenuItem, Order } from '../types';
 import { PickerSheet, Sheet, useUI } from './Sheet';
-import { Button, Chip, Divider, Field, Segmented, Stepper } from './ui';
+import { Button, Chip, Divider, Field, PopCheck, Segmented, Stepper } from './ui';
 
 type Phase = 'form' | 'paying' | 'success' | 'failed';
 
@@ -162,7 +162,7 @@ export function OrderFlow({ item, onClose }: { item: MenuItem | null; onClose: (
         </View>
       ) : phase === 'success' ? (
         <View style={{ alignItems: 'center', paddingVertical: 16, gap: 10 }}>
-          <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: c.ok + '22', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark" size={44} color={c.ok} /></View>
+          <PopCheck />
           <Text style={{ color: c.text, fontWeight: '800', fontSize: 22 }}>Order yako imepokelewa</Text>
           {order ? <Text style={{ color: c.sub }}>{order.code}</Text> : null}
           <Text style={{ color: c.sub, textAlign: 'center' }}>Malipo yamekamilika. Tutakujulisha kila hatua hadi chakula chako kifike.</Text>

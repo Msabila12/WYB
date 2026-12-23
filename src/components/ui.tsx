@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
+  ActivityIndicator, Animated, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
   type StyleProp, type TextInputProps, type ViewStyle, useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { success, tap } from '../lib/haptics';
 import { noOutline, radius, spacing, useTheme } from '../theme';
 import type { OrderStatus } from '../types';
 
@@ -62,7 +63,7 @@ export function Button({ title, onPress, kind = 'primary', icon, loading, disabl
   const fg = kind === 'primary' || kind === 'danger' ? c.onBrand : c.brand;
   return (
     <Pressable
-      accessibilityRole="button" accessibilityLabel={title} onPress={off ? undefined : onPress}
+      accessibilityRole="button" accessibilityLabel={title} onPress={off ? undefined : () => { tap(); onPress(); }}
       style={({ pressed }) => [{
         backgroundColor: bg, opacity: off ? 0.5 : pressed ? 0.85 : 1, borderRadius: radius.pill, paddingVertical: small ? 9 : 14, paddingHorizontal: small ? 14 : 20,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: kind === 'ghost' ? 1.5 : 0, borderColor: c.brand, minHeight: small ? 38 : 50,
@@ -205,7 +206,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 export function Stepper({ value, onChange, min = 0, max = 50 }: { value: number; onChange: (n: number) => void; min?: number; max?: number }) {
   const { c } = useTheme();
   const b = (name: IconName, d: number, off: boolean, label: string) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={() => onChange(value + d)} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={() => { tap(); onChange(value + d); }} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
       <Ionicons name={name} size={16} color={c.brand} />
     </Pressable>
   );
@@ -215,5 +216,38 @@ export function Stepper({ value, onChange, min = 0, max = 50 }: { value: number;
       <Text style={{ color: c.text, fontWeight: '800', minWidth: 18, textAlign: 'center' }}>{value}</Text>
       {b('add', 1, value >= max, 'Ongeza')}
     </View>
+  );
+}
+
+export function Skeleton({ height = 16, width = '100%', round = 10, style }: { height?: number; width?: number | string; round?: number; style?: StyleProp<ViewStyle> }) {
+  const { c } = useTheme();
+  const o = React.useRef(new Animated.Value(0.5)).current;
+  React.useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(o, { toValue: 1, duration: 700, useNativeDriver: true }),
+      Animated.timing(o, { toValue: 0.5, duration: 700, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [o]);
+  return <Animated.View style={[{ height, width: width as ViewStyle['width'], borderRadius: round, backgroundColor: c.border, opacity: o }, style]} />;
+}
+export const ListSkeleton = ({ n = 3 }: { n?: number }) => (
+  <View>{Array.from({ length: n }, (_, i) => (
+    <Card key={i}><Skeleton width={90} height={12} /><Skeleton height={18} style={{ marginTop: 10 }} /><Skeleton width="70%" height={14} style={{ marginTop: 8 }} /></Card>
+  ))}</View>
+);
+
+export function PopCheck({ size = 80, haptic = true }: { size?: number; haptic?: boolean }) {
+  const { c } = useTheme();
+  const s = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (haptic) success();
+    Animated.spring(s, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }).start();
+  }, [s, haptic]);
+  return (
+    <Animated.View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.ok + '22', alignItems: 'center', justifyContent: 'center', transform: [{ scale: s }] }}>
+      <Ionicons name="checkmark" size={size * 0.55} color={c.ok} />
+    </Animated.View>
   );
 }

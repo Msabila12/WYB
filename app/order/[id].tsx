@@ -6,9 +6,10 @@ import { api } from '../../src/api';
 import { CourierPicker } from '../../src/components/CourierPicker';
 import { useOrderFlow } from '../../src/components/OrderFlow';
 import { useUI } from '../../src/components/Sheet';
-import { Button, Card, Divider, Empty, Field, Page, StatusBadge } from '../../src/components/ui';
+import { Button, Card, Divider, Empty, Field, Page, PopCheck, StatusBadge } from '../../src/components/ui';
 import { callPhone } from '../../src/lib/device';
 import { localPhone, timeAgo, tzs } from '../../src/lib/format';
+import { tap } from '../../src/lib/haptics';
 import { useApp } from '../../src/state/app';
 import { spacing, useTheme } from '../../src/theme';
 import type { OrderStatus } from '../../src/types';
@@ -66,6 +67,7 @@ export default function OrderDetail() {
 
   return (
     <Page>
+      {user.role === 'customer' && o.status === 'delivered' && Date.now() - new Date(o.updatedAt).getTime() < 600000 ? <View style={{ alignItems: 'center', marginBottom: spacing.md }}><PopCheck size={72} /></View> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md }}>
         <Text style={{ color: c.text, fontSize: 22, fontWeight: '800' }}>{o.code}</Text><StatusBadge status={o.status} />
       </View>
@@ -160,7 +162,7 @@ function RatingCard({ orderId }: { orderId: string }) {
       <Text style={{ color: c.text, fontWeight: '800', marginBottom: 8 }}>Chakula kilikuwaje?</Text>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 12 }}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Nyota ${n}`} onPress={() => setStars(n)} hitSlop={6}>
+          <Pressable key={n} accessibilityRole="button" accessibilityLabel={`Nyota ${n}`} onPress={() => { tap(); setStars(n); }} hitSlop={6}>
             <Ionicons name={n <= stars ? 'star' : 'star-outline'} size={36} color={c.brand} />
           </Pressable>
         ))}

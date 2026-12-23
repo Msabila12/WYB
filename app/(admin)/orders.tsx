@@ -4,7 +4,7 @@ import { api } from '../../src/api';
 import { CourierPicker } from '../../src/components/CourierPicker';
 import { OrderCard } from '../../src/components/OrderCard';
 import { useUI } from '../../src/components/Sheet';
-import { Button, Chip, ChipRow, Empty, H1, Page } from '../../src/components/ui';
+import { Button, Chip, ChipRow, Empty, H1, ListSkeleton, Page } from '../../src/components/ui';
 import { useDeliveryStats } from '../../src/lib/useStats';
 import { useApp } from '../../src/state/app';
 import { spacing, useTheme } from '../../src/theme';
@@ -17,7 +17,7 @@ const TABS: { key: string; label: string; match: OrderStatus[] }[] = [
 
 export default function AdminOrders() {
   const { c } = useTheme();
-  const { orders, user, refresh, hasMoreOrders, loadMoreOrders } = useApp();
+  const { orders, user, refresh, hasMoreOrders, loadMoreOrders, liveLoaded } = useApp();
   const { toast } = useUI();
   const stats = useDeliveryStats();
   const [tab, setTab] = useState('new');
@@ -48,7 +48,7 @@ export default function AdminOrders() {
       </View>
       <ChipRow>{TABS.map((t) => <Chip key={t.key} label={`${t.label} ${orders.filter((o) => t.match.includes(o.status)).length || ''}`.trim()} active={tab === t.key} onPress={() => setTab(t.key)} />)}</ChipRow>
       <View style={{ height: spacing.sm }} />
-      {list.length ? list.map((o) => <OrderCard key={o.id} order={o} who="admin" action={actionFor(o)} />) : <Empty icon="receipt-outline" title="Hakuna oda hapa" sub="Oda zilizolipiwa zitaonekana hapa mara moja." />}
+      {!liveLoaded ? <ListSkeleton /> : list.length ? list.map((o) => <OrderCard key={o.id} order={o} who="admin" action={actionFor(o)} />) : <Empty icon="receipt-outline" title="Hakuna oda hapa" sub="Oda zilizolipiwa zitaonekana hapa mara moja." />}
       {tab === 'done' && hasMoreOrders ? <Button kind="ghost" title="Onyesha zaidi" onPress={loadMoreOrders} /> : null}
       <CourierPicker order={assign} visible={!!assign} onClose={() => setAssign(null)} />
     </Page>

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { warn } from '../lib/haptics';
 import { noOutline, radius, spacing, useTheme } from '../theme';
 import { Button, Chip } from './ui';
 
@@ -87,6 +88,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
   const [t, setT] = useState<{ msg: string; kind: 'ok' | 'err' } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toast = useCallback((msg: string, kind: 'ok' | 'err' = 'ok') => {
+    if (kind === 'err') warn();
     setT({ msg, kind }); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setT(null), 3200);
   }, []);
   const value = useMemo(() => ({ confirm: setD, toast }), [toast]);

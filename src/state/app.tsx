@@ -11,6 +11,7 @@ interface AppState {
   ready: boolean;
   /** True once the first menu/areas/slides fetch has finished. */
   loaded: boolean;
+  liveLoaded: boolean;
   user: Profile | null;
   menu: MenuItem[];
   orders: Order[];
@@ -42,6 +43,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<'light' | 'dark' | null>(null);
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [liveLoaded, setLiveLoaded] = useState(false);
   const [user, setUser] = useState<Profile | null>(null);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -76,7 +78,7 @@ const limitRef = useRef(30);
       setMoreOrders(o.filter((x) => x.status === 'delivered' || x.status === 'cancelled').length >= limitRef.current);
       if (seen.current === null) seen.current = new Set(n.map((x) => x.id));
       else for (const x of n) if (!seen.current.has(x.id)) { seen.current.add(x.id); if (!x.read) void showLocal(x.title, x.body, x.orderId); }
-    } catch { setOffline(true); }
+    } catch { setOffline(true); } finally { setLiveLoaded(true); }
   }, []);
 
   const refresh = useCallback(async () => { await Promise.all([loadStatic(), loadLive()]); }, [loadStatic, loadLive]);
@@ -117,7 +119,7 @@ const limitRef = useRef(30);
   }, [mode, system]);
 
   const value: AppState = {
-    ready, loaded, user, menu, orders, notifications, unread: notifications.filter((n) => !n.read).length, areas, slides, settings, onboarded, guestArea, offline,
+    ready, loaded, liveLoaded, user, menu, orders, notifications, unread: notifications.filter((n) => !n.read).length, areas, slides, settings, onboarded, guestArea, offline,
     refresh,
     signIn: async (phone, password) => { const p = await api.signIn(phone, password); setUser(p); return p; },
     signUp: async (fullName, phone, password) => {
@@ -126,7 +128,7 @@ const limitRef = useRef(30);
       if (ga) { await api.updateProfile({ region: ga.region, district: ga.district }); p.region = ga.region; p.district = ga.district; }
       setUser(p); return p;
     },
-    signOut: async () => { limitRef.current = 30; void AsyncStorage.removeItem('wyb_cache'); await api.signOut(); setUser(null); setOrders([]); setNotifications([]); },
+    signOut: async () => { limitRef.current = 30; setLiveLoaded(false); void AsyncStorage.removeItem('wyb_cache'); await api.signOut(); setUser(null); setOrders([]); setNotifications([]); },
     chooseArea: async (region, district) => {
       setGuestArea({ region, district });
       await AsyncStorage.setItem('wyb_area', JSON.stringify({ region, district }));

@@ -8,7 +8,7 @@ import { AreaPicker } from '../../src/components/AreaPicker';
 import { AssistantSheet } from '../../src/components/Assistant';
 import { MealCard } from '../../src/components/Meal';
 import { useOrderFlow } from '../../src/components/OrderFlow';
-import { Chip, ChipRow, Empty, IconButton, Logo, T } from '../../src/components/ui';
+import { Chip, ChipRow, Empty, IconButton, ListSkeleton, Logo, T } from '../../src/components/ui';
 import { VoiceSheet } from '../../src/components/Voice';
 import { localSearch } from '../../src/lib/search';
 import { useArea } from '../../src/lib/useArea';
@@ -23,7 +23,7 @@ const FILTERS: { v: MealTime | 'all'; label: string; icon: React.ComponentProps<
 
 export default function Home() {
   const { c } = useTheme();
-  const { menu, unread, settings, refresh, user } = useApp();
+  const { menu, unread, settings, refresh, user, loaded } = useApp();
   const area = useArea();
   const { width } = useWindowDimensions();
   const inset = useSafeAreaInsets();
@@ -105,7 +105,7 @@ export default function Home() {
         contentContainerStyle={{ width: '100%', maxWidth: columns > 1 ? 1100 : 640, alignSelf: 'center', paddingHorizontal: spacing.lg, paddingBottom: 120 }}
         ListHeaderComponent={header} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.brand} onRefresh={async () => { setRefreshing(true); await refresh(); setRefreshing(false); }} />}
-        ListEmptyComponent={searching ? undefined : <Empty icon="search-outline" title="Hatujapata mlo huo" sub="Jaribu maneno mengine, au mlo mwingine wa mchana au usiku." />}
+        ListEmptyComponent={!loaded ? <ListSkeleton /> : searching ? undefined : <Empty icon="search-outline" title="Hatujapata mlo huo" sub="Jaribu maneno mengine, au mlo mwingine wa mchana au usiku." />}
         renderItem={({ item }) => <View style={{ flex: 1 }}><MealCard item={item} onOrder={() => start(item)} /></View>}
       />
       {settings.aiEnabled ? (
