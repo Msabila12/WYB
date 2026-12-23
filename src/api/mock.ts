@@ -203,6 +203,23 @@ export function createMockApi(): Api {
       s.notify(o.customerId, MSG.on_the_way[0], `${c.fullName} anakuletea oda yako.`, o.id);
       s.emit(); return { ...o };
     },
+    async cancelOrder(orderId) {
+      const u = mine();
+      const o = s.orders.find((x) => x.id === orderId && x.customerId === u.id);
+      if (!o) throw new Error('Oda haipo.');
+      if (o.status !== 'received' && o.status !== 'pending_payment') throw new Error('Oda hii haiwezi kusitishwa tena.');
+      o.status = 'cancelled'; o.updatedAt = now();
+      s.notify(o.customerId, MSG.cancelled[0], MSG.cancelled[1], o.id); s.emit();
+    },
+    async rateOrder(orderId, stars, comment = '') {
+      const u = mine();
+      const o = s.orders.find((x) => x.id === orderId && x.customerId === u.id);
+      if (!o) throw new Error('Oda haipo.');
+      if (o.status !== 'delivered') throw new Error('Unaweza kutoa nyota baada ya oda kufika.');
+      if (o.rating) throw new Error('Umeshatoa nyota kwa oda hii.');
+      if (stars < 1 || stars > 5) throw new Error('Nyota ziwe 1 hadi 5.');
+      o.rating = stars; o.ratingComment = comment; s.emit();
+    },
 
     async listStaff() { return s.users.filter((u) => u.role !== 'customer').map(strip); },
     async createStaff(input: StaffInput) {

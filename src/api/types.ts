@@ -26,6 +26,8 @@ export interface Api {
   listOrders(finishedLimit?: number): Promise<Order[]>;
   setOrderStatus(id: string, status: OrderStatus): Promise<Order>;
   assignCourier(orderId: string, courierId: string): Promise<Order>;
+  cancelOrder(orderId: string): Promise<void>;
+  rateOrder(orderId: string, stars: number, comment?: string): Promise<void>;
   // staff (admin only)
   listStaff(): Promise<Profile[]>;
   createStaff(input: StaffInput): Promise<Profile>;

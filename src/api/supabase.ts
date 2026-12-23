@@ -30,6 +30,7 @@ const toOrder = (r: Row): Order => ({
   lines: (r.order_items ?? []).map((l: Row) => ({ menuItemId: l.menu_item_id, name: l.name, unitPrice: l.unit_price, qty: l.qty })),
   subtotal: r.subtotal, deliveryFee: r.delivery_fee, total: r.total, payPhone: r.pay_phone ?? '', paymentStatus: r.payment_status,
   paymentRef: r.payment_ref ?? undefined, createdAt: r.created_at, updatedAt: r.updated_at,
+  rating: r.rating ?? undefined, ratingComment: r.rating_comment ?? undefined,
 });
 const ORDER_SELECT = '*, order_items(*), customer:profiles!orders_customer_id_fkey(full_name, phone), courier:profiles!orders_courier_id_fkey(full_name, phone)';
 const fail = (e: { message: string } | null) => { if (e) throw new Error(friendly(e.message)); };
@@ -157,6 +158,8 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const { error } = await sb.rpc('assign_courier', { p_order: orderId, p_courier: courierId });
       fail(error); return getOrder(orderId);
     },
+    async cancelOrder(orderId) { const { error } = await sb.rpc('cancel_order', { p_order: orderId }); fail(error); },
+    async rateOrder(orderId, stars, comment = '') { const { error } = await sb.rpc('rate_order', { p_order: orderId, p_stars: stars, p_comment: comment }); fail(error); },
 
     async listStaff() {
       const { data, error } = await sb.from('profiles').select('*').in('role', ['admin', 'courier']).order('created_at');

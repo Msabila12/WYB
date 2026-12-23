@@ -60,6 +60,8 @@ export interface Order {
   paymentRef?: string;
   createdAt: string;
   updatedAt: string;
+  rating?: number;
+  ratingComment?: string;
 }
 
 export interface AppNotification { id: string; userId: string; title: string; body: string; orderId?: string; read: boolean; createdAt: string }
