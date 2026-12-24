@@ -220,6 +220,14 @@ export function createMockApi(): Api {
       if (stars < 1 || stars > 5) throw new Error('Nyota ziwe 1 hadi 5.');
       o.rating = stars; o.ratingComment = comment; s.emit();
     },
+    async deleteAccount() {
+      const u = mine();
+      s.orders = s.orders.filter((o) => o.customerId !== u.id);
+      s.msgs = s.msgs.filter((m) => m.threadId !== u.id);
+      s.notes = s.notes.filter((n) => n.userId !== u.id);
+      s.users = s.users.filter((x) => x.id !== u.id);
+      s.sessionId = null; await AsyncStorage.removeItem('mock_session'); s.emit();
+    },
 
     async listStaff() { return s.users.filter((u) => u.role !== 'customer').map(strip); },
     async createStaff(input: StaffInput) {

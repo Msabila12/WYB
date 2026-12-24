@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Text, View } from 'react-native';
 import { useUI } from '../../src/components/Sheet';
 import { Button, Field, Logo, Page } from '../../src/components/ui';
 import { homeFor } from '../../src/lib/home';
 import { normalizePhone } from '../../src/lib/format';
 import { useApp } from '../../src/state/app';
 import { spacing, useTheme } from '../../src/theme';
+import { PRIVACY_URL } from '../../src/lib/links';
 
 export default function Signup() {
   const { c } = useTheme();
@@ -39,6 +40,9 @@ export default function Signup() {
         <Field label="Namba ya simu" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="0712 345 678" error={err.phone} hint="Tutaitumia kukupigia unapoagiza." />
         <Field label="Nenosiri" value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" error={err.pw} onSubmitEditing={submit} />
         <Button title="Fungua akaunti" onPress={submit} loading={busy} style={{ marginTop: 8 }} />
+        <Text style={{ color: c.sub, fontSize: 12, textAlign: 'center', marginTop: 12 }}>
+          Kwa kufungua akaunti unakubali <Text style={{ color: c.brand, fontWeight: '700' }} onPress={() => void Linking.openURL(PRIVACY_URL)}>Sera ya Faragha</Text>.
+        </Text>
         <Button kind="ghost" title="Nina akaunti, Ingia" onPress={() => router.back()} style={{ marginTop: 12 }} />
       </Page>
     </KeyboardAvoidingView>

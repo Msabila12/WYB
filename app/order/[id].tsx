@@ -92,7 +92,7 @@ export default function OrderDetail() {
         <Text style={{ color: c.text, fontWeight: '800', marginBottom: 6 }}>Mteja</Text>
         <Text style={{ color: c.text }}>{o.customerName}</Text>
         <Text style={{ color: c.sub }}>{localPhone(o.customerPhone)}</Text>
-        {user.role !== 'customer' ? <Button small kind="soft" icon="call" title="Piga simu" onPress={() => callPhone(o.customerPhone)} style={{ marginTop: 10, alignSelf: 'flex-start' }} /> : null}
+        {user.role !== 'customer' && o.customerPhone ? <Button small kind="soft" icon="call" title="Piga simu" onPress={() => callPhone(o.customerPhone)} style={{ marginTop: 10, alignSelf: 'flex-start' }} /> : null}
         <Divider />
         <Text style={{ color: c.text, fontWeight: '800', marginTop: 10, marginBottom: 4 }}>{delivery ? 'Anapelekewa' : 'Anachukua mwenyewe'}</Text>
         {delivery ? <Text style={{ color: c.sub }}>{[o.ward, o.district, o.region].filter(Boolean).join(', ')}</Text> : null}

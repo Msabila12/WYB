@@ -24,7 +24,7 @@ const toMenu = (r: Row): MenuItem => ({
   createdAt: r.created_at, orderCount: r.order_count ?? 0,
 });
 const toOrder = (r: Row): Order => ({
-  id: r.id, code: r.code, customerId: r.customer_id, customerName: r.customer?.full_name ?? '', customerPhone: r.customer?.phone ?? '',
+  id: r.id, code: r.code, customerId: r.customer_id, customerName: r.customer?.full_name ?? 'Akaunti iliyofutwa', customerPhone: r.customer?.phone ?? '',
   courierId: r.courier_id ?? undefined, courierName: r.courier?.full_name ?? undefined, courierPhone: r.courier?.phone ?? undefined,
   status: r.status, fulfillment: r.fulfillment, region: r.region, district: r.district, ward: r.ward ?? '', note: r.note ?? '',
   lines: (r.order_items ?? []).map((l: Row) => ({ menuItemId: l.menu_item_id, name: l.name, unitPrice: l.unit_price, qty: l.qty })),
@@ -34,6 +34,10 @@ const toOrder = (r: Row): Order => ({
 });
 const ORDER_SELECT = '*, order_items(*), customer:profiles!orders_customer_id_fkey(full_name, phone), courier:profiles!orders_courier_id_fkey(full_name, phone)';
 const fail = (e: { message: string } | null) => { if (e) throw new Error(friendly(e.message)); };
+const fnMsg = async (error: any, data?: unknown): Promise<string> => {
+  try { const j = await error?.context?.json?.(); if (j?.error) return String(j.error); } catch { /* not json */ }
+  return (data as Row | null)?.error ?? error?.message ?? 'Imeshindwa.';
+};
 const friendly = (m: string) =>
   /invalid login/i.test(m) ? 'Simu au nenosiri si sahihi.' : /already registered/i.test(m) ? 'Namba hii imeshasajiliwa.' : m;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -160,6 +164,10 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
     async cancelOrder(orderId) { const { error } = await sb.rpc('cancel_order', { p_order: orderId }); fail(error); },
     async rateOrder(orderId, stars, comment = '') { const { error } = await sb.rpc('rate_order', { p_order: orderId, p_stars: stars, p_comment: comment }); fail(error); },
+    async deleteAccount() {
+      const { data, error } = await sb.functions.invoke('delete-account');
+      if (error) throw new Error(await fnMsg(error, data));
+    },
 
     async listStaff() {
       const { data, error } = await sb.from('profiles').select('*').in('role', ['admin', 'courier']).order('created_at');
@@ -169,7 +177,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const phone = normalizePhone(input.phone);
       if (!phone) throw new Error('Namba ya simu si sahihi.');
       const { data, error } = await sb.functions.invoke('admin-create-user', { body: { ...input, phone } });
-      if (error) throw new Error((data as Row | null)?.error ?? error.message);
+      if (error) throw new Error(await fnMsg(error, data));
       return toProfile(data as Row);
     },
     async updateStaff(id, patch) {
@@ -178,7 +186,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
 	async resetPassword(userId, password) {
   const { data, error } = await sb.functions.invoke('admin-reset-password', { body: { userId, password } });
-  if (error) throw new Error((data as Row | null)?.error ?? error.message);
+  if (error) throw new Error(await fnMsg(error, data));
 },
 
     async listNotifications() {

@@ -32,7 +32,7 @@ export function OrderCard({ order, who = 'customer', action }: { order: Order; w
           {who === 'admin' && order.courierName ? <Text style={{ color: c.brand, fontWeight: '700', fontSize: 12 }}>Msambazaji: {order.courierName}</Text> : null}
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {action ? <Button small icon={action.icon} title={action.title} onPress={action.onPress} loading={action.loading} style={{ flex: 1 }} /> : null}
-            {who !== 'customer' ? <Button small kind="ghost" icon="call" title={localPhone(order.customerPhone)} onPress={() => callPhone(order.customerPhone)} style={{ flex: action ? undefined : 1 }} /> : null}
+            {who !== 'customer' && order.customerPhone ? <Button small kind="ghost" icon="call" title={localPhone(order.customerPhone)} onPress={() => callPhone(order.customerPhone)} style={{ flex: action ? undefined : 1 }} /> : null}
           </View>
         </View>
       ) : null}

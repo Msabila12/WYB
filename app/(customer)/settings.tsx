@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { AreaPicker } from '../../src/components/AreaPicker';
 import { useUI } from '../../src/components/Sheet';
 import { Avatar, Button, Card, Divider, H1, Page, Row, Toggle } from '../../src/components/ui';
@@ -11,6 +11,7 @@ import { useApp } from '../../src/state/app';
 import { useTheme } from '../../src/theme';
 import { Field } from '../../src/components/ui';
 import { Sheet } from '../../src/components/Sheet';
+import { PRIVACY_URL } from '../../src/lib/links';
 
 export default function Settings() {
   const { c, toggle } = useTheme();
@@ -20,6 +21,10 @@ export default function Settings() {
   const [areaOpen, setAreaOpen] = useState(false);
   const [edit, setEdit] = useState(false);
   const [name, setName] = useState(user?.fullName ?? '');
+  const deleteAccount = async () => {
+    try { await api.deleteAccount(); await signOut(); toast('Akaunti imefutwa'); router.replace('/'); }
+    catch (e) { toast((e as Error).message, 'err'); }
+  };
   return (
     <Page>
       <H1 sub="Akaunti, eneo na mwonekano">Mipangilio</H1>
@@ -35,6 +40,8 @@ export default function Settings() {
         <Divider />
         <Row icon="moon-outline" title="Mwonekano wa giza" right={<Toggle label="Mwonekano wa giza" value={c.mode === 'dark'} onChange={toggle} />} />
         {user ? <><Divider /><Row icon="notifications-outline" title="Taarifa" value={unread ? `${unread} mpya` : undefined} onPress={() => router.push('/notifications')} /></> : null}
+        <Divider /><Row icon="document-text-outline" title="Sera ya faragha" onPress={() => void Linking.openURL(PRIVACY_URL)} />
+        {user ? <><Divider /><Row icon="trash-outline" title="Futa akaunti yangu" danger onPress={() => confirm({ title: 'Futa akaunti?', message: 'Taarifa zako binafsi, mazungumzo na arifa zitafutwa na huwezi kuzirudisha.', confirm: 'Futa akaunti', danger: true, onConfirm: () => void deleteAccount() })} /></> : null}
       </Card>
       {user ? <Button kind="ghost" icon="log-out-outline" title="Toka kwenye akaunti" onPress={() => confirm({ title: 'Toka?', message: 'Utahitaji kuingia tena.', confirm: 'Toka', onConfirm: () => void signOut() })} /> : null}
       {isDemo ? <Text style={{ color: c.sub, fontSize: 12, textAlign: 'center', marginTop: 20 }}>Hali ya majaribio: data iko kwenye kumbukumbu tu.</Text> : null}
