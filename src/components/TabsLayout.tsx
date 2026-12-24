@@ -19,8 +19,8 @@ export function RoleTabs({ role, tabs, hidden = [] }: { role: Role; tabs: TabDef
   return (
     <Tabs screenOptions={{
       headerShown: false, tabBarActiveTintColor: c.brand, tabBarInactiveTintColor: c.sub,
-      tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border, height: 68 + inset.bottom, paddingBottom: inset.bottom + 8, paddingTop: 8 },
-      tabBarLabelStyle: { fontSize: 10.5, fontWeight: '700' },
+      tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border, height: 72 + inset.bottom, paddingBottom: inset.bottom + 8, paddingTop: 8 },
+      tabBarLabelStyle: { fontSize: 11.5, fontWeight: '700' },
     }}>
       {tabs.map((t) => (
         <Tabs.Screen key={t.name} name={t.name} options={{

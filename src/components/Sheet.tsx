@@ -98,7 +98,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       {children}
       {t ? (
         <View pointerEvents="none" style={{ position: 'absolute', left: 16, right: 16, bottom: inset.bottom + 90, alignItems: 'center' }}>
-          <View style={{ backgroundColor: t.kind === 'err' ? c.danger : '#222', paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.md, maxWidth: 520 }} accessibilityLiveRegion="polite">
+          <View style={{ backgroundColor: t.kind === 'err' ? c.danger : '#222', paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.md, maxWidth: 520 }} accessibilityLiveRegion="polite" accessibilityRole="alert">
             <Text style={{ color: '#fff', fontWeight: '600' }}>{t.msg}</Text>
           </View>
         </View>

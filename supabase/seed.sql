@@ -152,7 +152,7 @@ insert into public.onboarding_slides(title,body,sort,visible)
 select * from (values
  ('Karibu WYB','Vyakula vitamu vya asubuhi, mchana na usiku, karibu nawe.',1,true),
  ('Agiza kwa sekunde','Chagua chakula, bonyeza Weka oda, lipia kwa simu.',2,true),
- ('Tunakuletea','Nitetewe au nafuata mwenyewe, uchaguzi ni wako.',3,true)) v(title,body,sort,visible)
+ ('Tunakuletea','Niletewe au nafuata mwenyewe, uchaguzi ni wako.',3,true)) v(title,body,sort,visible)
 where not exists (select 1 from public.onboarding_slides);
 
 insert into public.app_settings(key,value) values ('main','{"aiEnabled": true}') on conflict (key) do nothing;

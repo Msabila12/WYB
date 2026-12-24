@@ -206,7 +206,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 export function Stepper({ value, onChange, min = 0, max = 50 }: { value: number; onChange: (n: number) => void; min?: number; max?: number }) {
   const { c } = useTheme();
   const b = (name: IconName, d: number, off: boolean, label: string) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={() => { tap(); onChange(value + d); }} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} hitSlop={10} onPress={() => { tap(); onChange(value + d); }} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
       <Ionicons name={name} size={16} color={c.brand} />
     </Pressable>
   );

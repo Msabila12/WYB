@@ -62,7 +62,7 @@ class Store {
     this.slides.push(
       { id: 's1', sort: 1, visible: true, title: 'Karibu WYB', body: 'Vyakula vitamu vya asubuhi, mchana na usiku, karibu nawe.' },
       { id: 's2', sort: 2, visible: true, title: 'Agiza kwa sekunde', body: 'Chagua chakula, bonyeza Weka oda, lipia kwa simu.' },
-      { id: 's3', sort: 3, visible: true, title: 'Tunakuletea', body: 'Nitetewe au nafuata mwenyewe, uchaguzi ni wako.' },
+      { id: 's3', sort: 3, visible: true, title: 'Tunakuletea', body: 'Niletewe au nafuata mwenyewe, uchaguzi ni wako.' },
     );
   }
   emit() { this.listeners.forEach((l) => l()); }

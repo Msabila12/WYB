@@ -121,12 +121,12 @@ export function OrderFlow({ item, onClose }: { item: MenuItem | null; onClose: (
           ) : null}
           {step === 2 ? (
             <View>
-              <Segmented value={mode} onChange={setMode} options={[{ value: 'delivery', label: 'Nitetewe', icon: 'bicycle' }, { value: 'pickup', label: 'Nafuata mwenyewe', icon: 'walk' }]} />
+              <Segmented value={mode} onChange={setMode} options={[{ value: 'delivery', label: 'Niletewe', icon: 'bicycle' }, { value: 'pickup', label: 'Nafuata mwenyewe', icon: 'walk' }]} />
               {mode === 'delivery' ? (
                 <View>
                   <Button kind={ward ? 'soft' : 'ghost'} icon="location-outline" title={ward || 'Kata yako'} onPress={() => setWardPicker(true)} style={{ marginBottom: err.ward ? 4 : 12 }} />
                   {err.ward ? <Text style={{ color: c.danger, fontSize: 12, marginBottom: 8 }}>{err.ward}</Text> : null}
-                  <Field label="Maelekezo ya mafupi ya kufika" value={addr} onChangeText={setAddr} maxLength={250} placeholder="Mfano: karibu na shule, geti la kijani" />
+                  <Field label="Maelekezo mafupi ya kufika" value={addr} onChangeText={setAddr} maxLength={250} placeholder="Mfano: karibu na shule, geti la kijani" />
                 </View>
               ) : (
                 <View style={{ backgroundColor: c.soft, borderRadius: 14, padding: spacing.md, marginBottom: spacing.md }}>
